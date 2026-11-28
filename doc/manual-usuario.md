@@ -274,3 +274,5 @@ URL raw de un repertorio en GitHub:
 ## 12. Más documentación técnica
 
 Instalación, build, SDK y estructura del repo: [README del proyecto](../README.md).
+
+Notas de versión (cambios por release): [release-notes.md](release-notes.md).

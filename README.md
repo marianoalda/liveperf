@@ -14,6 +14,7 @@ Aplicación Android (instalación manual, **no** Play Store) para actuaciones en
 |-----------|-----------|
 | **[doc/manual-usuario.md](doc/manual-usuario.md)** | Cómo usar la app y el editor web en escenario y en casa |
 | **[doc/ejemplo-configuracion.md](doc/ejemplo-configuracion.md)** | Ejemplo de montaje (Keystation + V3 + USB-MIDI + teléfono) |
+| **[doc/release-notes.md](doc/release-notes.md)** | Notas de versión por release (`0.9.x`) |
 | Este README | Visión del proyecto, build, estructura y formato JSON |
 | [`v3sound-grandpianopro.json`](v3sound-grandpianopro.json) | Catálogo V3 (nombre ↔ program change, bank MSB 0) |
 
@@ -36,7 +37,8 @@ liveperf/
 ├── README.md                 ← este fichero
 ├── doc/
 │   ├── manual-usuario.md     ← manual de uso en español
-│   └── ejemplo-configuracion.md ← ejemplo de montaje MIDI
+│   ├── ejemplo-configuracion.md ← ejemplo de montaje MIDI
+│   └── release-notes.md      ← notas de versión
 ├── app/                      ← código Android (Kotlin / Compose)
 ├── webedit/                  ← servidor Python + UI web
 │   ├── server.py
