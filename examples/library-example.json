@@ -7,19 +7,20 @@
           "name": "Setlist demo",
           "songs": [
             {
-              "title": "Ejemplo",
-              "bpm": 120,
-              "key": "C",
-              "instrumentNotes": "Intro piano, estribillo órgano",
+              "title": "Ejemplo tres botones",
+              "bpm": 100,
+              "key": "E",
+              "instrumentNotes": "Simple, dividido y simple",
               "instruments": [
+                "Organ 776555678 fast",
                 {
-                  "name": "Grand Piano BÖS 270 Classic",
-                  "label": "Piano"
+                  "type": "split",
+                  "breakNote": 60,
+                  "low": "E-Bass",
+                  "high": "Grand Piano BÖS 270 Classic",
+                  "label": "Bajo|Piano"
                 },
-                {
-                  "name": "Organ 776555678 slow",
-                  "label": "Órgano"
-                }
+                "Upright Piano SCH K132 Classic"
               ]
             }
           ]
@@ -29,6 +30,8 @@
   ],
   "instrumentLabels": {
     "Grand Piano BÖS 270 Classic": "Piano",
-    "Organ 776555678 slow": "Órgano"
+    "Organ 776555678 fast": "Hammond",
+    "Upright Piano SCH K132 Classic": "Piano vertical",
+    "E-Bass": "Bajo"
   }
 }
