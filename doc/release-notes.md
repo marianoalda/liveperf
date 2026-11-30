@@ -4,19 +4,6 @@ Historial de cambios relevantes por versión. Las versiones publicadas correspon
 
 ---
 
-## 0.9.3 (planificada)
-
-**Estado:** en definición / milestone GitHub `0.9.3`.
-
-### Previsto
-
-- **Teclado dividido (2 zonas):** bajo (mano izquierda) e instrumento de la zona alta (mano derecha), con un único punto de ruptura.
-  - El punto de ruptura pertenece a la **zona alta**. Ejemplo: si la ruptura es **C3**, la nota C3 suena con el instrumento de la parte superior del teclado.
-  - Solo dos zonas (no más en esta versión).
-  - Seguimiento: issue [#1](https://github.com/marianoalda/liveperf/issues/1) · milestone [0.9.3](https://github.com/marianoalda/liveperf/milestone/1).
-
----
-
 ## 0.9.1
 
 **Tag:** `0.9.1` (commit de versión visible en pantalla).
