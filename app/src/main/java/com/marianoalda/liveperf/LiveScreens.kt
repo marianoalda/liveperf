@@ -7,6 +7,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -218,48 +220,22 @@ fun LiveSongScreen(
                     fontSize = 12.sp,
                 )
                 Spacer(Modifier.height(6.dp))
-                if (song.instruments.isEmpty()) {
-                    Text("Sin instrumentos en la canción", color = Soft)
-                } else {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(song.instruments, key = { it }) { pc ->
-                            val active = pc == activeProgram
-                            Box(
-                                modifier = Modifier
-                                    .width(160.dp)
-                                    .height(96.dp)
-                                    .background(
-                                        if (active) AccentHot else Panel,
-                                        RoundedCornerShape(12.dp),
-                                    )
-                                    .combinedClickable(
-                                        onClick = {
-                                            activeProgram = pc
-                                            onProgramChange(pc)
-                                            clearPendingNav()
-                                        },
-                                        onLongClick = { editingProgram = pc },
-                                    )
-                                    .padding(10.dp),
-                                contentAlignment = Alignment.CenterStart,
-                            ) {
-                                Column {
-                                    Text(
-                                        library.buttonTitle(pc),
-                                        color = if (active) Navy else Soft,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 14.sp,
-                                        maxLines = 3,
-                                    )
-                                    Text(
-                                        "PC $pc",
-                                        color = if (active) Navy.copy(alpha = 0.8f) else Accent,
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                    )
-                                }
-                            }
-                        }
+
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    if (song.instruments.isEmpty()) {
+                        Text("Sin instrumentos en la canción", color = Soft)
+                    } else {
+                        InstrumentButtonsLayout(
+                            instruments = song.instruments,
+                            activeProgram = activeProgram,
+                            library = library,
+                            onSelect = { pc ->
+                                activeProgram = pc
+                                onProgramChange(pc)
+                                clearPendingNav()
+                            },
+                            onLongPress = { editingProgram = it },
+                        )
                     }
                 }
 
@@ -277,17 +253,18 @@ fun LiveSongScreen(
                     )
                 }
 
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.height(10.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    val navHeight = 72.dp
                     Box(
                         modifier = Modifier
                             .width(100.dp)
-                            .height(72.dp)
+                            .height(navHeight)
                             .background(
                                 if (pendingNav == NavPending.Prev) Danger else Panel,
                                 RoundedCornerShape(12.dp),
@@ -300,7 +277,7 @@ fun LiveSongScreen(
                     Box(
                         modifier = Modifier
                             .width(100.dp)
-                            .height(72.dp)
+                            .height(navHeight)
                             .background(
                                 if (pendingNav == NavPending.MidiReset) Danger else Panel,
                                 RoundedCornerShape(12.dp),
@@ -308,17 +285,24 @@ fun LiveSongScreen(
                             .clickable { armOrFire(NavPending.MidiReset) },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("MIDI\nRESET\n(2×)", color = Soft, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        Text(
+                            "MIDI\nRESET\n(2×)",
+                            color = Soft,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp,
+                        )
                     }
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(96.dp)
+                            .height(navHeight)
                             .background(
                                 if (pendingNav == NavPending.Next) AccentHot else Accent,
                                 RoundedCornerShape(16.dp),
                             )
-                            .clickable(enabled = index < songs.lastIndex) { armOrFire(NavPending.Next) },
+                            .clickable(enabled = index < songs.lastIndex) {
+                                armOrFire(NavPending.Next)
+                            },
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
@@ -330,6 +314,185 @@ fun LiveSongScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Gap between instrument buttons so they never sit flush. */
+private val InstrumentGap = 8.dp
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun InstrumentButtonsLayout(
+    instruments: List<Int>,
+    activeProgram: Int,
+    library: LiveperfLibrary,
+    onSelect: (Int) -> Unit,
+    onLongPress: (Int) -> Unit,
+) {
+    val count = instruments.size
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        when {
+            count == 1 -> {
+                InstrumentLiveButton(
+                    program = instruments[0],
+                    active = instruments[0] == activeProgram,
+                    library = library,
+                    onSelect = onSelect,
+                    onLongPress = onLongPress,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(InstrumentGap),
+                )
+            }
+            count == 2 -> {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(InstrumentGap),
+                ) {
+                    instruments.forEach { pc ->
+                        InstrumentLiveButton(
+                            program = pc,
+                            active = pc == activeProgram,
+                            library = library,
+                            onSelect = onSelect,
+                            onLongPress = onLongPress,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
+                        )
+                    }
+                }
+            }
+            count in 3..4 -> {
+                InstrumentFixedGrid(
+                    instruments = instruments,
+                    columns = 2,
+                    rows = 2,
+                    activeProgram = activeProgram,
+                    library = library,
+                    onSelect = onSelect,
+                    onLongPress = onLongPress,
+                )
+            }
+            count in 5..6 -> {
+                InstrumentFixedGrid(
+                    instruments = instruments,
+                    columns = 3,
+                    rows = 2,
+                    activeProgram = activeProgram,
+                    library = library,
+                    onSelect = onSelect,
+                    onLongPress = onLongPress,
+                )
+            }
+            else -> {
+                // ≥7: each cell = 2/7 of visible width → partial button hints scroll.
+                val cellWidth = maxWidth * 2f / 7f
+                LazyRow(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(InstrumentGap),
+                ) {
+                    items(instruments, key = { it }) { pc ->
+                        InstrumentLiveButton(
+                            program = pc,
+                            active = pc == activeProgram,
+                            library = library,
+                            onSelect = onSelect,
+                            onLongPress = onLongPress,
+                            modifier = Modifier
+                                .width(cellWidth)
+                                .fillMaxHeight(),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InstrumentFixedGrid(
+    instruments: List<Int>,
+    columns: Int,
+    rows: Int,
+    activeProgram: Int,
+    library: LiveperfLibrary,
+    onSelect: (Int) -> Unit,
+    onLongPress: (Int) -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(InstrumentGap),
+    ) {
+        for (row in 0 until rows) {
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(InstrumentGap),
+            ) {
+                for (col in 0 until columns) {
+                    val index = row * columns + col
+                    if (index < instruments.size) {
+                        val pc = instruments[index]
+                        InstrumentLiveButton(
+                            program = pc,
+                            active = pc == activeProgram,
+                            library = library,
+                            onSelect = onSelect,
+                            onLongPress = onLongPress,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
+                        )
+                    } else {
+                        Spacer(modifier = Modifier.weight(1f).fillMaxHeight())
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun InstrumentLiveButton(
+    program: Int,
+    active: Boolean,
+    library: LiveperfLibrary,
+    onSelect: (Int) -> Unit,
+    onLongPress: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .background(
+                if (active) AccentHot else Panel,
+                RoundedCornerShape(12.dp),
+            )
+            .combinedClickable(
+                onClick = { onSelect(program) },
+                onLongClick = { onLongPress(program) },
+            )
+            .padding(10.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Column {
+            Text(
+                library.buttonTitle(program),
+                color = if (active) Navy else Soft,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                "PC $program",
+                color = if (active) Navy.copy(alpha = 0.8f) else Accent,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
         }
     }
 }
