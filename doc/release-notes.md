@@ -11,7 +11,7 @@ Historial de cambios relevantes por versión. Las versiones publicadas correspon
 ### Cambios
 
 - Versión mostrada junto al título **liveperf** en formato `vx.y.z`.
-- Sufijo `-snapshot` cuando hay commits posteriores al último tag.
+- Sufijo `-snapshot` en builds entre tags (entonces apuntaba al **último** tag; más adelante apunta a la **próxima** versión, ver «Cómo se versiona»).
 - Documentación de ejemplo de montaje MIDI y límite USB Host → Thru (`doc/ejemplo-configuracion.md`), enlazada desde el README y el manual.
 
 ---
@@ -33,5 +33,8 @@ Historial de cambios relevantes por versión. Las versiones publicadas correspon
 ## Cómo se versiona
 
 1. Tag anotado en git (`0.9.x`) sobre el commit de release.
-2. La app obtiene la etiqueta en tiempo de compilación (`v0.9.x` o `v0.9.x-snapshot`).
-3. Este fichero resume el «qué» de cada versión; el detalle de uso está en el [manual](manual-usuario.md).
+2. En tiempo de compilación la app muestra:
+   - `vX.Y.Z` si HEAD coincide exactamente con ese tag;
+   - `vX.Y.Z-snapshot` si no: **X.Y.Z es la próxima versión aún no cerrada** (`liveperf.upcomingVersion` en `gradle.properties`), no el último tag. Ejemplo: tras `0.9.1`, con `upcomingVersion=0.9.3`, los builds intermedios son `v0.9.3-snapshot`.
+3. Al etiquetar una release, subir `liveperf.upcomingVersion` a la siguiente (p. ej. tras el tag `0.9.3` → `0.9.4`).
+4. Este fichero resume el «qué» de cada versión; el detalle de uso está en el [manual](manual-usuario.md).

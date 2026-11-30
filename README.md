@@ -79,6 +79,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 APK: `app/build/outputs/apk/debug/app-debug.apk`
 
+La etiqueta en pantalla es `vX.Y.Z` en un tag de release, o `vX.Y.Z-snapshot` hacia la **próxima** versión (`liveperf.upcomingVersion` en `gradle.properties`). Detalle: [doc/release-notes.md](doc/release-notes.md#cómo-se-versiona).
+
 ### Depuración USB (resumen)
 
 1. Activar opciones de desarrollador y **Depuración USB**.

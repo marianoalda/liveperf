@@ -22,13 +22,23 @@ fun gitCommand(vararg args: String): String? = try {
     null
 }
 
-/** Display form: vX.Y.Z, or vX.Y.Z-snapshot if HEAD is past the latest tag. */
+/**
+ * Display form: vX.Y.Z on an exact release tag; otherwise vX.Y.Z-snapshot for the
+ * **next** unreleased version (`liveperf.upcomingVersion` in gradle.properties).
+ */
 fun resolveAppVersionLabel(): String {
-    fun withV(tag: String) = if (tag.startsWith("v")) tag else "v$tag"
+    fun withV(tag: String): String {
+        val t = tag.trim().removePrefix("v")
+        return if (t.isEmpty()) "v0.0.0" else "v$t"
+    }
     val exact = gitCommand("describe", "--tags", "--exact-match", "HEAD")
     if (exact != null) return withV(exact)
-    val latest = gitCommand("describe", "--tags", "--abbrev=0") ?: return "v0.0.0-snapshot"
-    return "${withV(latest)}-snapshot"
+    val upcoming = (project.findProperty("liveperf.upcomingVersion") as? String)
+        ?.trim()
+        ?.removePrefix("v")
+        ?.takeIf { it.isNotEmpty() }
+        ?: "0.0.0"
+    return "v$upcoming-snapshot"
 }
 
 val appVersionLabel: String = resolveAppVersionLabel()
