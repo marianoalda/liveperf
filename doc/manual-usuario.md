@@ -51,7 +51,7 @@ También puedes editar todo en el móvil; el PC suele ser más cómodo para setl
 Necesitas depuración USB y el APK compilado (ver [README](../README.md)).
 
 ```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/debug/liveperf-*.apk
 ```
 
 ### 4.2 Permiso de modo avión (opcional)

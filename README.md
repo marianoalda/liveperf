@@ -74,10 +74,10 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 ```bash
 ./gradlew assembleDebug
 adb devices
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/debug/liveperf-*.apk
 ```
 
-APK: `app/build/outputs/apk/debug/app-debug.apk`
+APK: `app/build/outputs/apk/debug/liveperf-<versión>.apk` (mismo número que en pantalla, sin la `v`; p. ej. `liveperf-0.9.3-snapshot.apk`).
 
 La etiqueta en pantalla es `vX.Y.Z` en un tag de release, o `vX.Y.Z-snapshot` hacia la **próxima** versión (`liveperf.upcomingVersion` en `gradle.properties`). Detalle: [doc/release-notes.md](doc/release-notes.md#cómo-se-versiona).
 

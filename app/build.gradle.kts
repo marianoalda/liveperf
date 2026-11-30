@@ -80,6 +80,14 @@ android {
     }
 }
 
+// APK file name matches the on-screen version (without leading "v"), e.g. liveperf-0.9.3-snapshot.apk
+android.applicationVariants.configureEach {
+    outputs.configureEach {
+        val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+        output.outputFileName = "liveperf-$appVersionName.apk"
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)

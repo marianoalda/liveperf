@@ -48,5 +48,6 @@ Historial de cambios relevantes por versión. Las versiones publicadas correspon
 2. En tiempo de compilación la app muestra:
    - `vX.Y.Z` si HEAD coincide exactamente con ese tag;
    - `vX.Y.Z-snapshot` si no: **X.Y.Z es la próxima versión aún no cerrada** (`liveperf.upcomingVersion` en `gradle.properties`), no el último tag. Ejemplo: tras `0.9.2`, con `upcomingVersion=0.9.3`, los builds intermedios son `v0.9.3-snapshot`.
-3. Al etiquetar una release, subir `liveperf.upcomingVersion` a la siguiente (p. ej. tras el tag `0.9.3` → `0.9.4`).
-4. Este fichero resume el «qué» de cada versión; el detalle de uso está en el [manual](manual-usuario.md).
+3. El APK generado usa el mismo número **sin** la `v` inicial: `liveperf-X.Y.Z.apk` o `liveperf-X.Y.Z-snapshot.apk`.
+4. Al etiquetar una release, subir `liveperf.upcomingVersion` a la siguiente (p. ej. tras el tag `0.9.3` → `0.9.4`).
+5. Este fichero resume el «qué» de cada versión; el detalle de uso está en el [manual](manual-usuario.md).
