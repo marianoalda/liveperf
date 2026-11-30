@@ -9,3 +9,4 @@ captures/
 *.ap_
 *.aab
 .DS_Store
+.worktrees/
