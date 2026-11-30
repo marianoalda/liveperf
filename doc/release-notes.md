@@ -4,6 +4,19 @@ Historial de cambios relevantes por versión. Las versiones publicadas correspon
 
 ---
 
+## 0.9.2
+
+**Tag:** `0.9.2`.
+
+### Cambios
+
+- Documentación de ejemplo de montaje MIDI y límite USB Host → Thru (`doc/ejemplo-configuracion.md`), enlazada desde el README y el manual.
+- Notas de versión en el repositorio (`doc/release-notes.md`).
+- Etiqueta `-snapshot` en builds entre tags apunta a la **próxima** versión (`liveperf.upcomingVersion`), no al último tag.
+- Se cancela el intento de teclado dividido (sin incluir esa función en la app).
+
+---
+
 ## 0.9.1
 
 **Tag:** `0.9.1` (commit de versión visible en pantalla).
@@ -11,8 +24,7 @@ Historial de cambios relevantes por versión. Las versiones publicadas correspon
 ### Cambios
 
 - Versión mostrada junto al título **liveperf** en formato `vx.y.z`.
-- Sufijo `-snapshot` en builds entre tags (entonces apuntaba al **último** tag; más adelante apunta a la **próxima** versión, ver «Cómo se versiona»).
-- Documentación de ejemplo de montaje MIDI y límite USB Host → Thru (`doc/ejemplo-configuracion.md`), enlazada desde el README y el manual.
+- Sufijo `-snapshot` en builds entre tags (entonces apuntaba al **último** tag; desde 0.9.2 apunta a la **próxima** versión, ver «Cómo se versiona»).
 
 ---
 
@@ -35,6 +47,6 @@ Historial de cambios relevantes por versión. Las versiones publicadas correspon
 1. Tag anotado en git (`0.9.x`) sobre el commit de release.
 2. En tiempo de compilación la app muestra:
    - `vX.Y.Z` si HEAD coincide exactamente con ese tag;
-   - `vX.Y.Z-snapshot` si no: **X.Y.Z es la próxima versión aún no cerrada** (`liveperf.upcomingVersion` en `gradle.properties`), no el último tag. Ejemplo: tras `0.9.1`, con `upcomingVersion=0.9.3`, los builds intermedios son `v0.9.3-snapshot`.
+   - `vX.Y.Z-snapshot` si no: **X.Y.Z es la próxima versión aún no cerrada** (`liveperf.upcomingVersion` en `gradle.properties`), no el último tag. Ejemplo: tras `0.9.2`, con `upcomingVersion=0.9.3`, los builds intermedios son `v0.9.3-snapshot`.
 3. Al etiquetar una release, subir `liveperf.upcomingVersion` a la siguiente (p. ej. tras el tag `0.9.3` → `0.9.4`).
 4. Este fichero resume el «qué» de cada versión; el detalle de uso está en el [manual](manual-usuario.md).

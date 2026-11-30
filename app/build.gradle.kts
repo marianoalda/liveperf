@@ -53,7 +53,7 @@ android {
         applicationId = "com.marianoalda.liveperf"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
+        versionCode = 2
         versionName = appVersionName
         buildConfigField("String", "BUILD_TIME", "\"$buildTimeStamp\"")
         buildConfigField("String", "VERSION_LABEL", "\"$appVersionLabel\"")
