@@ -123,6 +123,7 @@ class MainActivity : ComponentActivity() {
                             buildLabel = buildLabel(),
                             onEdit = { screen = AppScreen.EditHub },
                             onLive = { screen = AppScreen.LivePickGroup },
+                            onLiveCp = { screen = AppScreen.LiveCp },
                             onToggleAirplane = ::toggleAirplane,
                         )
 
@@ -260,6 +261,13 @@ class MainActivity : ComponentActivity() {
                             onMidiReset = ::sendMidiReset,
                             onSave = ::persist,
                         )
+
+                        AppScreen.LiveCp -> LiveCpScreen(
+                            library = library,
+                            versionLabel = BuildConfig.VERSION_LABEL,
+                            onBack = { screen = AppScreen.Home },
+                            onProgramChange = { pc -> sendPc(pc) },
+                        )
                     }
                 }
             }
@@ -338,7 +346,7 @@ class MainActivity : ComponentActivity() {
     private fun navigateBack() {
         screen = when (val s = screen) {
             AppScreen.Home -> s
-            AppScreen.EditHub, AppScreen.LivePickGroup -> AppScreen.Home
+            AppScreen.EditHub, AppScreen.LivePickGroup, AppScreen.LiveCp -> AppScreen.Home
             AppScreen.EditGitHubDownload, AppScreen.EditLabels -> AppScreen.EditHub
             AppScreen.EditGroups, AppScreen.EditSongs -> AppScreen.EditHub
             is AppScreen.EditGroupDetail -> AppScreen.EditGroups

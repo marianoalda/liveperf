@@ -31,6 +31,7 @@ fun HomeScreen(
     buildLabel: String,
     onEdit: () -> Unit,
     onLive: () -> Unit,
+    onLiveCp: () -> Unit,
     onToggleAirplane: () -> Unit,
 ) {
     Column(
@@ -88,20 +89,30 @@ fun HomeScreen(
             }
         }
 
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ModeButton(
+                    label = stringResource(R.string.mode_edit),
+                    modifier = Modifier.weight(1f),
+                    onClick = onEdit,
+                )
+                ModeButton(
+                    label = stringResource(R.string.mode_live),
+                    modifier = Modifier.weight(1f),
+                    onClick = onLive,
+                )
+            }
             ModeButton(
-                label = stringResource(R.string.mode_edit),
-                modifier = Modifier.weight(1f),
-                onClick = onEdit,
-            )
-            ModeButton(
-                label = stringResource(R.string.mode_live),
-                modifier = Modifier.weight(1f),
-                onClick = onLive,
+                label = stringResource(R.string.mode_live_cp),
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onLiveCp,
             )
         }
 
@@ -126,7 +137,7 @@ private fun ModeButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.height(120.dp),
+        modifier = modifier.height(96.dp),
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = Panel,

@@ -178,4 +178,6 @@ sealed class AppScreen {
         val setlistId: String,
         val songIndex: Int,
     ) : AppScreen()
+    /** Full-screen PC pad from defined labels only. */
+    data object LiveCp : AppScreen()
 }
