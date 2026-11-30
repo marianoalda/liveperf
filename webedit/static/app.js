@@ -16,6 +16,8 @@
     instrumentFilter: "",
     labelInstrFilter: "",
     labelCreateFilter: "",
+    /** null | "v3" | { kind: "layer-add", index: number } */
+    instrPick: null,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -55,12 +57,14 @@
     }
     const normalizeInstr = (raw) => {
       if (raw && typeof raw === "object") {
+        if (raw.type === "layer") return normalizeLayer(raw);
         const name = raw.name || raw.instrument || "";
         const label = (raw.label || "").trim();
         if (name && label) lib.instrumentLabels[name] = label;
-        return name;
+        return name || null;
       }
-      return String(raw || "");
+      const s = String(raw || "").trim();
+      return s || null;
     };
     lib.groups.forEach((g) => {
       if (!Array.isArray(g.setlists)) g.setlists = [];
@@ -75,6 +79,55 @@
       });
     });
     return lib;
+  }
+
+  function emptyLayer() {
+    return { type: "layer", sounds: [], label: "" };
+  }
+
+  function normalizeLayer(raw) {
+    const list = Array.isArray(raw.sounds) ? raw.sounds : [];
+    const seen = new Set();
+    const sounds = [];
+    list.forEach((item) => {
+      const name =
+        typeof item === "string"
+          ? item.trim()
+          : String(item?.name || item?.instrument || "").trim();
+      if (!name || seen.has(name)) return;
+      seen.add(name);
+      sounds.push(name);
+    });
+    return {
+      type: "layer",
+      sounds,
+      label: String(raw.label || "").trim(),
+    };
+  }
+
+  function isLayer(x) {
+    return !!(x && typeof x === "object" && x.type === "layer");
+  }
+
+  function simpleName(x) {
+    if (isLayer(x)) return null;
+    if (x && typeof x === "object") return x.name || x.instrument || null;
+    return typeof x === "string" ? x : null;
+  }
+
+  function layerDisplayLabel(layer) {
+    const custom = (layer.label || "").trim();
+    if (custom) return custom;
+    const names = (layer.sounds || []).map((n) => displayLabel(n));
+    if (!names.length) return "(?) Layer vacío";
+    return `(?) ${names.join(" + ")}`;
+  }
+
+  function layerMeta(layer) {
+    const pcs = (layer.sounds || [])
+      .map((n) => pcOf(n))
+      .filter((p) => p != null);
+    return pcs.length ? `layer · PC ${pcs.join("+")}` : "layer";
   }
 
   function displayLabel(v3Name) {
@@ -128,13 +181,30 @@
     forEachSong((song) => {
       if (!Array.isArray(song.instruments)) return;
       const next = [];
-      const seen = new Set();
-      song.instruments.forEach((name) => {
-        const n = name === oldV3Name ? newV3Name : name;
-        if (!seen.has(n)) {
-          seen.add(n);
-          next.push(n);
+      const seenSimple = new Set();
+      song.instruments.forEach((item) => {
+        if (isLayer(item)) {
+          const layer = normalizeLayer(item);
+          layer.sounds = layer.sounds.map((n) =>
+            n === oldV3Name ? newV3Name : n
+          );
+          const dedup = [];
+          const seen = new Set();
+          layer.sounds.forEach((n) => {
+            if (!seen.has(n)) {
+              seen.add(n);
+              dedup.push(n);
+            }
+          });
+          layer.sounds = dedup;
+          next.push(layer);
+          return;
         }
+        const name = simpleName(item);
+        const n = name === oldV3Name ? newV3Name : name;
+        if (!n || seenSimple.has(n)) return;
+        seenSimple.add(n);
+        next.push(n);
       });
       song.instruments = next;
     });
@@ -221,6 +291,7 @@
     state.instrumentFilter = "";
     state.labelInstrFilter = "";
     state.labelCreateFilter = "";
+    state.instrPick = null;
     markDirty(false);
     setStatus(`Abierto: ${name}`, "ok");
     renderAll();
@@ -521,8 +592,11 @@
     const parts = [];
     if (song.bpm != null && song.bpm !== "") parts.push(`${song.bpm} BPM`);
     if (song.key) parts.push(song.key);
-    const n = (song.instruments || []).length;
-    if (n) parts.push(`${n} instr.`);
+    const list = song.instruments || [];
+    const layers = list.filter(isLayer).length;
+    const simples = list.length - layers;
+    if (simples) parts.push(`${simples} instr.`);
+    if (layers) parts.push(`${layers} layer`);
     return parts.join(" · ") || "tocar para completar";
   }
 
@@ -588,21 +662,129 @@
     });
   }
 
-  function renderSongEditor(g, sl, song) {
-    const selected = new Set(song.instruments || []);
-    const q = state.instrumentFilter.trim();
+  function renderSimpleInstrCard(name, i) {
+    const custom = (state.library.instrumentLabels[name] || "").trim();
+    const program = pcOf(name);
+    return `
+      <div class="instr-card" data-i="${i}">
+        <div class="instr-head">
+          <strong>${escapeHtml(displayLabel(name))}</strong>
+          <span class="pc">PC ${program != null ? program : "?"}</span>
+          <button type="button" class="danger small" data-rm="${i}" title="Quitar">×</button>
+        </div>
+        <div class="field">
+          <label>Nombre V3</label>
+          <input type="text" value="${escapeAttr(name)}" disabled />
+        </div>
+        <div class="field">
+          <label>Etiqueta propia (botón)</label>
+          <input type="text" class="instr-label" data-name="${escapeAttr(name)}"
+            value="${escapeAttr(custom)}" placeholder="ej. Piano, Órgano…" />
+        </div>
+      </div>`;
+  }
+
+  function renderLayerInstrCard(layer, i) {
+    const picking =
+      state.instrPick &&
+      state.instrPick.kind === "layer-add" &&
+      state.instrPick.index === i;
+    const sounds = layer.sounds || [];
+    const warn =
+      sounds.length < 2
+        ? `<p class="hint warn">Un layer necesita al menos 2 sonidos.</p>`
+        : "";
+    return `
+      <div class="instr-card instr-card-layer" data-i="${i}">
+        <div class="instr-head">
+          <strong>${escapeHtml(layerDisplayLabel(layer))}</strong>
+          <span class="pc">${escapeHtml(layerMeta(layer))}</span>
+          <button type="button" class="danger small" data-rm="${i}" title="Quitar">×</button>
+        </div>
+        <div class="field">
+          <label>Etiqueta propia (botón)</label>
+          <input type="text" class="layer-label" data-i="${i}"
+            value="${escapeAttr(layer.label || "")}" placeholder="ej. Piano+Cuerdas…" />
+        </div>
+        <div class="section-title" style="margin-top:0.5rem">Capas (${sounds.length})</div>
+        ${warn}
+        <ul class="layer-sounds">
+          ${
+            sounds
+              .map((name, si) => {
+                const program = pcOf(name);
+                return `
+            <li>
+              <span class="label">${escapeHtml(displayLabel(name))}
+                <span class="sub">${escapeHtml(name)} · PC ${program != null ? program : "?"}</span>
+              </span>
+              <button type="button" class="danger small" data-layer-rm-sound="${si}" data-layer-i="${i}">×</button>
+            </li>`;
+              })
+              .join("") || `<li class="hint">Ningún sonido aún</li>`
+          }
+        </ul>
+        <div class="toolbar">
+          <button type="button" class="small" data-layer-add-sound="${i}">
+            ${picking ? "Ocultar catálogo" : "+ Añadir sonido al layer"}
+          </button>
+        </div>
+      </div>`;
+  }
+
+  function pickerExcludeForSong(song) {
+    const pick = state.instrPick;
+    if (pick === "v3") {
+      return new Set(
+        (song.instruments || [])
+          .map(simpleName)
+          .filter(Boolean)
+      );
+    }
+    if (pick && pick.kind === "layer-add") {
+      const layer = song.instruments[pick.index];
+      if (isLayer(layer)) return new Set(layer.sounds || []);
+    }
+    return new Set();
+  }
+
+  function renderInstrPickerBlock(song) {
+    if (!state.instrPick) return "";
+    const exclude = pickerExcludeForSong(song);
+    const q = state.instrumentFilter.trim().toLowerCase();
     const matches = state.catalog.filter((sound) => {
-      if (selected.has(sound.name)) return false;
+      if (exclude.has(sound.name)) return false;
       if (!q) return true;
       return (
-        sound.name.toLowerCase().includes(q.toLowerCase()) ||
-        String(sound.program) === q
+        sound.name.toLowerCase().includes(q) || String(sound.program) === q
       );
     });
-    const pcOf = (name) => {
-      const s = state.catalog.find((x) => x.name === name);
-      return s ? s.program : "?";
-    };
+    let title = "Elegir sonido V3";
+    if (state.instrPick === "v3") title = "Añadir sonido V3 simple";
+    else if (state.instrPick.kind === "layer-add")
+      title = "Añadir sonido a este layer";
+    return `
+      <div class="instr-picker-block">
+        <div class="section-title">${escapeHtml(title)}</div>
+        <div class="field">
+          <label>Filtrar por nombre (sin distinguir mayúsculas)</label>
+          <input type="text" id="ed-instr-filter" value="${escapeAttr(state.instrumentFilter)}" placeholder="piano, organ, pad…" />
+        </div>
+        <p class="hint">${matches.length} coincidencias · desplaza la lista</p>
+        <div class="picker" id="ed-instr-picker">
+          ${matches
+            .map(
+              (s) => `
+            <div class="item" data-name="${escapeAttr(s.name)}">
+              ${escapeHtml(s.name)}<span class="pc">PC ${s.program}</span>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </div>`;
+  }
+
+  function renderSongEditor(g, sl, song) {
     return `
       <div class="crumb">${escapeHtml(g.name)} › ${escapeHtml(sl.name)} › ${escapeHtml(song.title || "Canción")}</div>
       <div class="toolbar">
@@ -629,47 +811,25 @@
       <div class="toolbar">
         <button type="button" id="ed-song-save" class="primary">Guardar datos de la canción</button>
       </div>
-      <div class="section-title">Instrumentos V3 + etiqueta propia (botón)</div>
-      <p class="hint">La etiqueta propia es la que se ve en el móvil. Sin ella aparece «(?)» + nombre V3.</p>
+      <div class="section-title">Instrumentos (botones en directo)</div>
+      <p class="hint">
+        Cada entrada es un botón: un sonido V3 simple, o un <strong>layer</strong> (varios sonidos a la vez).
+        La etiqueta propia es la que se ve en el móvil.
+      </p>
+      <div class="toolbar">
+        <button type="button" id="ed-add-v3">${state.instrPick === "v3" ? "Ocultar catálogo" : "+ Sonido V3"}</button>
+        <button type="button" id="ed-add-layer">+ Layer</button>
+      </div>
       <div id="ed-instr-list">
         ${(song.instruments || [])
-          .map((name, i) => {
-            const custom = (state.library.instrumentLabels[name] || "").trim();
-            return `
-          <div class="instr-card" data-i="${i}">
-            <div class="instr-head">
-              <strong>${escapeHtml(displayLabel(name))}</strong>
-              <span class="pc">PC ${pcOf(name)}</span>
-              <button type="button" class="danger small" data-rm="${i}" title="Quitar">×</button>
-            </div>
-            <div class="field">
-              <label>Nombre V3</label>
-              <input type="text" value="${escapeAttr(name)}" disabled />
-            </div>
-            <div class="field">
-              <label>Etiqueta propia (botón)</label>
-              <input type="text" class="instr-label" data-name="${escapeAttr(name)}"
-                value="${escapeAttr(custom)}" placeholder="ej. Piano, Órgano…" />
-            </div>
-          </div>`;
-          })
+          .map((item, i) =>
+            isLayer(item)
+              ? renderLayerInstrCard(normalizeLayer(item), i)
+              : renderSimpleInstrCard(simpleName(item), i)
+          )
           .join("") || `<span class="hint">Ninguno aún</span>`}
       </div>
-      <div class="field" style="margin-top:0.75rem">
-        <label>Filtrar por nombre (sin distinguir mayúsculas)</label>
-        <input type="text" id="ed-instr-filter" value="${escapeAttr(state.instrumentFilter)}" placeholder="piano, organ, pad…" />
-      </div>
-      <p class="hint">${matches.length} coincidencias · desplaza la lista</p>
-      <div class="picker" id="ed-instr-picker">
-        ${matches
-          .map(
-            (s) => `
-          <div class="item" data-name="${escapeAttr(s.name)}">
-            ${escapeHtml(s.name)}<span class="pc">PC ${s.program}</span>
-          </div>`
-          )
-          .join("")}
-      </div>
+      ${renderInstrPickerBlock(song)}
     `;
   }
 
@@ -677,6 +837,7 @@
     $("ed-back-setlist").onclick = () => {
       state.sel.song = null;
       state.instrumentFilter = "";
+      state.instrPick = null;
       renderAll();
     };
     $("ed-song-save").onclick = () => {
@@ -689,14 +850,55 @@
       setStatus("Datos de canción actualizados (recuerda Guardar el fichero)", "ok");
       renderAll();
     };
+
+    const addV3 = $("ed-add-v3");
+    if (addV3) {
+      addV3.onclick = () => {
+        state.instrPick = state.instrPick === "v3" ? null : "v3";
+        state.instrumentFilter = "";
+        renderDetail();
+      };
+    }
+    const addLayer = $("ed-add-layer");
+    if (addLayer) {
+      addLayer.onclick = () => {
+        if (!song.instruments) song.instruments = [];
+        song.instruments.push(emptyLayer());
+        state.instrPick = {
+          kind: "layer-add",
+          index: song.instruments.length - 1,
+        };
+        state.instrumentFilter = "";
+        markDirty();
+        renderDetail();
+      };
+    }
+
     document.querySelectorAll("#ed-instr-list [data-rm]").forEach((btn) => {
       btn.onclick = () => {
         const i = Number(btn.dataset.rm);
         song.instruments.splice(i, 1);
+        if (
+          state.instrPick &&
+          typeof state.instrPick === "object" &&
+          state.instrPick.index === i
+        ) {
+          state.instrPick = null;
+        } else if (
+          state.instrPick &&
+          typeof state.instrPick === "object" &&
+          state.instrPick.index > i
+        ) {
+          state.instrPick = {
+            ...state.instrPick,
+            index: state.instrPick.index - 1,
+          };
+        }
         markDirty();
         renderDetail();
       };
     });
+
     document.querySelectorAll("#ed-instr-list .instr-label").forEach((input) => {
       input.onchange = () => setLabel(input.dataset.name, input.value);
       input.onblur = () => {
@@ -704,24 +906,94 @@
         renderDetail();
       };
     });
+
+    document.querySelectorAll("#ed-instr-list .layer-label").forEach((input) => {
+      const apply = () => {
+        const i = Number(input.dataset.i);
+        const item = song.instruments[i];
+        if (!isLayer(item)) return;
+        song.instruments[i] = normalizeLayer({
+          ...item,
+          label: input.value,
+        });
+        markDirty();
+      };
+      input.onchange = apply;
+      input.onblur = () => {
+        apply();
+        renderDetail();
+      };
+    });
+
+    document.querySelectorAll("[data-layer-rm-sound]").forEach((btn) => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.layerI);
+        const si = Number(btn.dataset.layerRmSound);
+        const item = song.instruments[i];
+        if (!isLayer(item)) return;
+        const layer = normalizeLayer(item);
+        layer.sounds.splice(si, 1);
+        song.instruments[i] = layer;
+        markDirty();
+        renderDetail();
+      };
+    });
+
+    document.querySelectorAll("[data-layer-add-sound]").forEach((btn) => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.layerAddSound);
+        if (
+          state.instrPick &&
+          state.instrPick.kind === "layer-add" &&
+          state.instrPick.index === i
+        ) {
+          state.instrPick = null;
+        } else {
+          state.instrPick = { kind: "layer-add", index: i };
+          state.instrumentFilter = "";
+        }
+        renderDetail();
+      };
+    });
+
     const filter = $("ed-instr-filter");
-    filter.oninput = () => {
-      state.instrumentFilter = filter.value;
-      const pos = filter.selectionStart;
-      renderDetail();
-      const again = $("ed-instr-filter");
-      if (again) {
-        again.focus();
-        again.setSelectionRange(pos, pos);
-      }
-    };
+    if (filter) {
+      filter.oninput = () => {
+        state.instrumentFilter = filter.value;
+        const pos = filter.selectionStart;
+        renderDetail();
+        const again = $("ed-instr-filter");
+        if (again) {
+          again.focus();
+          again.setSelectionRange(pos, pos);
+        }
+      };
+    }
+
     document.querySelectorAll("#ed-instr-picker .item").forEach((el) => {
       el.onclick = () => {
         const name = el.dataset.name;
         if (!song.instruments) song.instruments = [];
-        if (!song.instruments.includes(name)) {
-          song.instruments.push(name);
-          markDirty();
+        const pick = state.instrPick;
+        if (pick === "v3") {
+          if (!song.instruments.some((x) => simpleName(x) === name)) {
+            song.instruments.push(name);
+            markDirty();
+          }
+          state.instrPick = null;
+          state.instrumentFilter = "";
+          renderDetail();
+          return;
+        }
+        if (pick && pick.kind === "layer-add") {
+          const item = song.instruments[pick.index];
+          if (!isLayer(item)) return;
+          const layer = normalizeLayer(item);
+          if (!layer.sounds.includes(name)) {
+            layer.sounds.push(name);
+            song.instruments[pick.index] = layer;
+            markDirty();
+          }
           renderDetail();
         }
       };

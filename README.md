@@ -142,7 +142,12 @@ Topología MIDI validada: teclado → USB Host del V3; Uno → DIN IN del V3. La
               "key": "C",
               "instrumentNotes": "…",
               "instruments": [
-                { "name": "Grand Piano BÖS 270 Classic", "label": "Piano" }
+                { "name": "Grand Piano BÖS 270 Classic", "label": "Piano" },
+                {
+                  "type": "layer",
+                  "sounds": ["Grand Piano BÖS 270 Classic", "String Ensemble"],
+                  "label": "Piano+Cuerdas"
+                }
               ]
             }
           ]
@@ -157,6 +162,7 @@ Topología MIDI validada: teclado → USB Host del V3; Uno → DIN IN del V3. La
 ```
 
 - Instrumentos por **nombre** del catálogo V3 (también se acepta número de programa).
+- `type: "layer"` + `sounds`: varios V3 a la vez (un botón); editable en **webedit** (Android / modo directo pendientes).
 - `label` / `instrumentLabels`: texto de los botones en directo.
 - Ejemplo: [`examples/library-example.json`](examples/library-example.json)
 - Raw en GitHub: `https://raw.githubusercontent.com/marianoalda/liveperf/main/libraries/<nombre>.json`

@@ -263,6 +263,11 @@ button.small { padding: 0.25rem 0.45rem; font-size: 0.8rem; }
   margin-bottom: 0.5rem;
 }
 
+.instr-card-layer {
+  border-color: rgba(126, 200, 227, 0.35);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
 .instr-head {
   display: flex;
   align-items: center;
@@ -274,6 +279,43 @@ button.small { padding: 0.25rem 0.45rem; font-size: 0.8rem; }
   color: var(--accent);
   font-size: 0.85rem;
   margin-left: auto;
+}
+
+.layer-sounds {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.layer-sounds li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.55rem;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 0.88rem;
+}
+
+.layer-sounds li:last-child { border-bottom: 0; }
+.layer-sounds .label { flex: 1; min-width: 0; }
+.layer-sounds .sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hint.warn { color: #e8b86d; }
+
+.instr-picker-block {
+  margin-top: 0.75rem;
+  padding-top: 0.25rem;
+  border-top: 1px dashed var(--border);
 }
 
 .empty { color: var(--muted); }

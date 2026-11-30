@@ -12,7 +12,15 @@
               "key": "E",
               "instrumentNotes": "Hammond",
               "instruments": [
-                "Organ 776555678 fast"
+                "Organ 776555678 fast",
+                {
+                  "type": "layer",
+                  "sounds": [
+                    "Grand Piano BÖS 270 Classic",
+                    "Synth Pad 1 M12"
+                  ],
+                  "label": "Piano+Pad"
+                }
               ]
             },
             {
