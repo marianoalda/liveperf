@@ -2,6 +2,7 @@ package com.marianoalda.liveperf
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,12 +13,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,6 +46,7 @@ fun LiveCpScreen(
     versionLabel: String,
     onBack: () -> Unit,
     onProgramChange: (Int) -> Unit,
+    onMidiReset: () -> Unit,
 ) {
     val entries = remember(library.instrumentLabels, library) {
         library.labelEntries()
@@ -49,11 +54,38 @@ fun LiveCpScreen(
     var activeProgram by remember {
         mutableIntStateOf(entries.firstOrNull()?.program ?: -1)
     }
+    var midiResetArmed by remember { mutableStateOf(false) }
+    var midiResetArmedAt by remember { mutableLongStateOf(0L) }
+    var hint by remember { mutableStateOf("") }
+
+    fun clearMidiResetArm() {
+        midiResetArmed = false
+        hint = ""
+    }
+
+    fun armOrFireMidiReset() {
+        val now = System.currentTimeMillis()
+        if (midiResetArmed && now - midiResetArmedAt < 1200) {
+            clearMidiResetArm()
+            onMidiReset()
+        } else {
+            midiResetArmed = true
+            midiResetArmedAt = now
+            hint = "Pulsa otra vez MIDI RESET"
+        }
+    }
+
+    val clearOutsideInteraction = remember { MutableInteractionSource() }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Navy)
+            .clickable(
+                interactionSource = clearOutsideInteraction,
+                indication = null,
+                enabled = midiResetArmed,
+            ) { clearMidiResetArm() }
             .padding(12.dp),
     ) {
         Row(
@@ -79,6 +111,9 @@ fun LiveCpScreen(
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(bottom = 2.dp),
                     )
+                }
+                if (hint.isNotBlank()) {
+                    Text(hint, color = Danger, fontSize = 14.sp)
                 }
             }
             OutlinedButton(onClick = onBack) {
@@ -131,6 +166,7 @@ fun LiveCpScreen(
                                                     RoundedCornerShape(12.dp),
                                                 )
                                                 .clickable {
+                                                    clearMidiResetArm()
                                                     activeProgram = entry.program
                                                     onProgramChange(entry.program)
                                                 }
@@ -169,6 +205,29 @@ fun LiveCpScreen(
                     }
                 }
             }
+        }
+
+        Spacer(Modifier.height(10.dp))
+
+        Box(
+            modifier = Modifier
+                .width(110.dp)
+                .height(72.dp)
+                .align(Alignment.Start)
+                .background(
+                    if (midiResetArmed) Danger else Panel,
+                    RoundedCornerShape(12.dp),
+                )
+                .clickable { armOrFireMidiReset() },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                "MIDI\nRESET\n(2×)",
+                color = Soft,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

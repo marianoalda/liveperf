@@ -267,6 +267,7 @@ class MainActivity : ComponentActivity() {
                             versionLabel = BuildConfig.VERSION_LABEL,
                             onBack = { screen = AppScreen.Home },
                             onProgramChange = { pc -> sendPc(pc) },
+                            onMidiReset = ::sendMidiReset,
                         )
                     }
                 }
