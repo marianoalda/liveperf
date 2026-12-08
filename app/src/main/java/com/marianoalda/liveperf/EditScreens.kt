@@ -42,7 +42,7 @@ fun EditHubScreen(
     onExportJson: () -> Unit,
     onDownloadGithub: () -> Unit,
 ) {
-    ScreenScaffold(title = "Modo edición", onBack = onBack, content = {
+    ScreenScaffold(title = "Configuración", onBack = onBack, content = {
         Column(
             modifier = Modifier
                 .fillMaxSize()

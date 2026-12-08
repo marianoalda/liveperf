@@ -67,7 +67,7 @@ fun LiveCpScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        "Directo CP",
+                        "Instrumentos",
                         color = Accent,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
@@ -96,7 +96,7 @@ fun LiveCpScreen(
             if (entries.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        "No hay etiquetas definidas.\nCrea alguna en Modo edición → Etiquetas.",
+                        "No hay etiquetas definidas.\nCrea alguna en Configuración → Etiquetas.",
                         color = Soft,
                         textAlign = TextAlign.Center,
                         fontSize = 16.sp,
